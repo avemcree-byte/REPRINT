@@ -1,0 +1,5 @@
+PASS 75 DSP scenarios
+HF ratio first=0.831946 twelfth=0.299581
+Nominal level first=0.136293 third=0.111807
+Hiss first=0.000910934 twelfth=0.00176651
+96k stereo / 12 generations: 0.0725309 seconds per second of audio

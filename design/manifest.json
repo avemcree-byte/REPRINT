@@ -1,0 +1,9 @@
+{
+  "name": "REPRINT editable panel import",
+  "id": "gen-loss-local-design",
+  "api": "1.0.0",
+  "main": "figma-import.js",
+  "editorType": [
+    "figma"
+  ]
+}

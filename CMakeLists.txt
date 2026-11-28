@@ -1,0 +1,58 @@
+cmake_minimum_required(VERSION 3.22)
+project(GenLoss VERSION 0.2.0 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+option(GENLOSS_BUILD_PLUGIN "Build JUCE plugin and standalone" ON)
+option(GENLOSS_BUILD_TESTS "Build independent DSP tests" ON)
+if(GENLOSS_BUILD_TESTS)
+  enable_testing()
+  add_executable(genloss_dsp_tests tests/DspTests.cpp)
+  target_include_directories(genloss_dsp_tests PRIVATE Source)
+  add_test(NAME DSP COMMAND genloss_dsp_tests)
+  add_executable(reprint_feature_tests tests/FeatureTests.cpp)
+  target_include_directories(reprint_feature_tests PRIVATE Source)
+  add_test(NAME NewFeatures COMMAND reprint_feature_tests)
+endif()
+if(GENLOSS_BUILD_PLUGIN)
+  set(JUCE_DIR "" CACHE PATH "Optional local JUCE 7.0.12 checkout")
+  if(JUCE_DIR)
+    add_subdirectory("${JUCE_DIR}" "${CMAKE_BINARY_DIR}/juce")
+  else()
+    include(FetchContent)
+    FetchContent_Declare(JUCE GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+      GIT_TAG 4f43011b96eb0636104cb3e433894cda98243626 GIT_SHALLOW FALSE)
+    FetchContent_MakeAvailable(JUCE)
+  endif()
+  set(formats VST3 Standalone)
+  if(APPLE)
+    list(APPEND formats AU)
+  endif()
+  juce_add_plugin(GenLoss COMPANY_NAME "Magnetic Memory Project"
+    BUNDLE_ID "audio.magneticmemory.genloss" PLUGIN_MANUFACTURER_CODE MgMm
+    PLUGIN_CODE GnLs PRODUCT_NAME "REPRINT" FORMATS ${formats}
+    IS_SYNTH FALSE NEEDS_MIDI_INPUT FALSE NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE EDITOR_WANTS_KEYBOARD_FOCUS FALSE COPY_PLUGIN_AFTER_BUILD FALSE
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/installer/assets/reprint-icon-v020.png"
+    ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/installer/assets/reprint-icon-v020.png"
+    VST3_CATEGORIES Fx Distortion)
+  juce_generate_juce_header(GenLoss)
+  target_sources(GenLoss PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
+  get_target_property(juce_includes juce::juce_core INTERFACE_INCLUDE_DIRECTORIES)
+  target_include_directories(GenLoss PUBLIC Source ${juce_includes} "${CMAKE_CURRENT_BINARY_DIR}/GenLoss_artefacts/JuceLibraryCode")
+  target_compile_definitions(GenLoss PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0)
+  target_link_libraries(GenLoss PRIVATE juce::juce_audio_utils juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+  add_executable(genloss_host_tests tests/HostTests.cpp)
+  target_link_libraries(genloss_host_tests PRIVATE GenLoss)
+  add_test(NAME HostIntegration COMMAND genloss_host_tests)
+  add_executable(reprint_workflow_tests tests/WorkflowTests.cpp)
+  target_link_libraries(reprint_workflow_tests PRIVATE GenLoss)
+  add_test(NAME NewWorkflows COMMAND reprint_workflow_tests)
+  add_executable(genloss_render_demo tests/RenderDemo.cpp)
+  target_link_libraries(genloss_render_demo PRIVATE GenLoss)
+  juce_add_gui_app(GenLossPreview PRODUCT_NAME "REPRINT Preview")
+  juce_generate_juce_header(GenLossPreview)
+  target_sources(GenLossPreview PRIVATE tests/Preview.cpp)
+  target_link_libraries(GenLossPreview PRIVATE GenLoss)
+endif()

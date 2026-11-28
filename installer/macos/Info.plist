@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>REPRINT Setup</string>
+<key>CFBundleDisplayName</key><string>REPRINT Setup</string>
+<key>CFBundleIdentifier</key><string>audio.magneticmemory.reprint.setup</string>
+<key>CFBundleExecutable</key><string>REPRINT-Setup</string>
+<key>CFBundleIconFile</key><string>reprint.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>0.2.0</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>LSMinimumSystemVersion</key><string>11.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSAppleEventsUsageDescription</key><string>REPRINT Setup opens Terminal to compile the included GPLv3 source and launch the native installer.</string>
+</dict></plist>

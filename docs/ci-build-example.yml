@@ -1,0 +1,29 @@
+name: build-and-test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel 3
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reprint-${{ matrix.os }}-development
+          path: |
+            build/GenLoss_artefacts/
+            source-distribution/
+            LICENSE
+            NOTICE
+            licenses/
+      # Each development artifact includes the exact v0.2.0 corresponding-source
+      # archive (with the pinned JUCE sources) and retained third-party notices.

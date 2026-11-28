@@ -1,0 +1,36 @@
+REPRINT â€” selected product identity, version 0.2.0 (formerly GEN LOSS)
+New implementation and design contributions: Copyright (C) 2026 REPRINT contributors.
+This application is licensed GPL-3.0-only. See LICENSE.
+
+MagneticHysteresis.h is derived from CHOW Tape Model (AnalogTapeModel),
+Jatin Chowdhury and contributors, GPLv3.
+Source: https://github.com/jatinchowdhury18/AnalogTapeModel
+Reviewed revision: 604372e4ffd9690c3e283362e4598cb43edbb475
+Reviewed paths: Plugin/Source/Processors/Hysteresis/HysteresisOps.h,
+HysteresisProcessing.h/.cpp, HysteresisProcessor.cpp; Loss_Effects/LossFilter.cpp;
+Timing_Effects/WowFlutterProcessor.cpp; Degrade/DegradeProcessor.cpp; Chew/Dropout.h.
+Upstream equations and scalar RK2 structure are adapted with attribution;
+the rest of the transfer/degradation engine is a new approximation.
+No CHOW name, artwork, logo, GUI, presets, STN weights or proprietary assets
+are incorporated into this product identity. CHOW attribution is technical credit,
+not endorsement. No exact machine emulation is asserted.
+
+Technical reference: Jatin Chowdhury, "Real-time Physical Modelling for Analog
+Tape Machines", DAFx 2019, linked from upstream README.
+
+JUCE 7.0.12, revision 4f43011b96eb0636104cb3e433894cda98243626.
+Copyright (c) Raw Material Software Limited and contributors.
+Used under the GPLv3 option stated in module headers; applicable ISC portions
+retain their notices. JUCE 8 is deliberately not used (different AGPL option).
+See licenses/JUCE-LICENSE.md and the complete vendor/JUCE module headers/licenses
+in the corresponding-source archive. VST3 SDK bundled by JUCE is used under
+its GPLv3 alternative. Copyright (c) Steinberg Media Technologies GmbH.
+See licenses/VST3-SDK-LICENSE.txt. JUCE dependencies keep original licenses.
+
+Distribution plan: ship this NOTICE, LICENSE, full corresponding source including
+exact JUCE dependency sources, all build scripts, and third-party notices together
+with every binary release. Retain modified-file notices and dates. Supply source
+under GPLv3 without restricting recipients' GPL rights. Do not market as closed
+source or impose an incompatible EULA. Installer/signing/release obligations still
+need review before a commercial public release. Artwork/SVGs made here are GPLv3
+with the project. System font files are not redistributed.

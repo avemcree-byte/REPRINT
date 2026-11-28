@@ -1,0 +1,7 @@
+build*/
+vendor/
+binaries/
+*.user
+.DS_Store
+installer-output/
+*.log

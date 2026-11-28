@@ -1,0 +1,11 @@
+# Installer verification — October 5, 2026
+
+REPRINT 0.1.1 Windows VST3 and standalone compile successfully; both DSP and host tests pass after the rename. Plugin code, manufacturer code, internal GENLOSS state key and parameter IDs remain stable. Product name, UI faceplate, executable/bundle filenames and installer branding are REPRINT.
+
+Windows Setup.exe compiled with the installed Microsoft .NET Framework C# compiler, x64 target and the multi-resolution reprint.ico as its Win32 icon. The icon is derived from the actual compiled REPRINT front panel, with 16/24/32/48/64/128/256 pixel ICO images. The native plugin/standalone CMake targets also receive a matching PNG icon. Installer preview is saved as setup-preview.png; it shows the actual generated setup window, not a mockup.
+
+Installer payload checksum verification passed. Installation into an isolated workspace folder passed; every installed file matched its manifest SHA256. The VST3 bundle, standalone executable, GPL notices and full corresponding source archive were present. Test uninstallation passed and retained both a modified README and unrelated user files; it removed the original product binaries. These test modes deliberately skip Start menu/registry entries and do not elevate. All-users UAC interaction and Apps & Features uninstallation still need interactive verification; no system plugin folder was modified in this task.
+
+macOS setup app includes a valid Info.plist, UI-derived ICNS icon, executable launcher/bootstrap scripts, and the full corresponding-source ZIP with pinned JUCE. Shell syntax checks pass. The app builds universal arm64/x86_64 native plugins on a Mac and invokes pkgbuild/productbuild only after successful compilation/tests. Bundle ZIP records preserve executable permissions. Neither macOS execution nor macOS Installer signing/validation has been performed in this Windows environment. The macOS download is clearly labelled Source-Build-Setup, not a precompiled .pkg.
+
+Source/installer archives preserve GPLv3 notices and all JUCE dependency sources/licenses. Installers are unsigned development artifacts; Developer ID/Windows signing credentials are not included. Source-build app permission, signing and notarization remain public-release work.

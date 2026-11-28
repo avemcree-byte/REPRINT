@@ -1,0 +1,1 @@
+PASS host state, malformed state, 7 presets, oversized blocks, mono/stereo, latency, automation IDs

@@ -19,6 +19,10 @@ Technical reference: Jatin Chowdhury, "Real-time Physical Modelling for Analog
 Tape Machines", DAFx 2019, linked from upstream README.
 
 JUCE 7.0.12, revision 4f43011b96eb0636104cb3e433894cda98243626.
+REPRINT compatibility modification (2026-11-28): scripts/patch-juce7-macos.py
+replaces the obsolete CGWindowListCreateImage snapshot implementation with
+AppKit NSView bitmap caching for current macOS SDKs. Owned window content is
+captured; window-server decorations are not. Original JUCE notices remain.
 Copyright (c) Raw Material Software Limited and contributors.
 Used under the GPLv3 option stated in module headers; applicable ISC portions
 retain their notices. JUCE 8 is deliberately not used (different AGPL option).

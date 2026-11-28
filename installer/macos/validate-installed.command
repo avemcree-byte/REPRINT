@@ -10,7 +10,7 @@ for BUNDLE in '/Library/Audio/Plug-Ins/VST3/REPRINT.vst3' '/Library/Audio/Plug-I
     [ -d "$BUNDLE" ] || { echo "Not installed: $BUNDLE"; exit 1; }
     EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$BUNDLE/Contents/Info.plist")
     lipo -archs "$BUNDLE/Contents/MacOS/$EXECUTABLE"
-    lipo -verify_arch arm64 x86_64 "$BUNDLE/Contents/MacOS/$EXECUTABLE"
+    lipo "$BUNDLE/Contents/MacOS/$EXECUTABLE" -verify_arch arm64 x86_64
     codesign --verify --deep --strict --verbose=2 "$BUNDLE"
 done
 echo 'Running the native Audio Unit validator...'

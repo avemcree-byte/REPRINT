@@ -22,7 +22,7 @@ APP="$ARTIFACTS/Standalone/REPRINT.app"
 for BUNDLE in "$VST" "$AU" "$APP"; do
     [ -d "$BUNDLE" ] || { echo "Missing real native binary: $BUNDLE"; exit 1; }
     EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$BUNDLE/Contents/Info.plist")
-    lipo -verify_arch arm64 x86_64 "$BUNDLE/Contents/MacOS/$EXECUTABLE"
+    lipo "$BUNDLE/Contents/MacOS/$EXECUTABLE" -verify_arch arm64 x86_64
     if [ -n "${REPRINT_APP_SIGN_IDENTITY:-}" ]; then
         codesign --force --deep --options runtime --timestamp --sign "$REPRINT_APP_SIGN_IDENTITY" "$BUNDLE"
     else

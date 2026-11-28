@@ -73,9 +73,12 @@ cat > "$BUILD_DIR/reprint-distribution.xml" <<'XML'
   <pkg-ref id="audio.magneticmemory.reprint.installer" version="0.2.0">REPRINT-components.pkg</pkg-ref>
 </installer-gui-script>
 XML
-SIGN_ARGS=()
-if [ -n "${REPRINT_INSTALLER_SIGN_IDENTITY:-}" ]; then SIGN_ARGS=(--sign "$REPRINT_INSTALLER_SIGN_IDENTITY"); fi
-productbuild --distribution "$BUILD_DIR/reprint-distribution.xml" --resources "$RESOURCES" --package-path "$BUILD_DIR" "${SIGN_ARGS[@]}" "$OUTPUT_DIR/REPRINT-$VERSION-Setup.pkg"
+# macOS ships Bash 3.2: an empty array with nounset can be reported unbound.
+# Keep the command array nonempty whether or not signing was requested.
+PACKAGE_COMMAND=(productbuild --distribution "$BUILD_DIR/reprint-distribution.xml" --resources "$RESOURCES" --package-path "$BUILD_DIR")
+if [ -n "${REPRINT_INSTALLER_SIGN_IDENTITY:-}" ]; then PACKAGE_COMMAND+=(--sign "$REPRINT_INSTALLER_SIGN_IDENTITY"); fi
+PACKAGE_COMMAND+=("$OUTPUT_DIR/REPRINT-$VERSION-Setup.pkg")
+"${PACKAGE_COMMAND[@]}"
 pkgutil --check-signature "$OUTPUT_DIR/REPRINT-$VERSION-Setup.pkg" || true
 echo "Built native installer: $OUTPUT_DIR/REPRINT-$VERSION-Setup.pkg"
 echo 'Validate the installed AU with: auval -v aufx GnLs MgMm'

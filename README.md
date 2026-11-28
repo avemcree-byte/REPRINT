@@ -27,11 +27,13 @@ CMake 3.22+, C++17 and the platform compiler. JUCE 7.0.12 is pinned at 4f43011b9
 
 Configure with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release`, build with `cmake --build build --config Release --parallel 3`, then `ctest --test-dir build -C Release --output-on-failure`.
 
-Windows builds VST3 and standalone. macOS adds AU. Run `installer/macos/build-macos.sh` on a Mac for universal binaries and a native .pkg. It verifies both Mach-O architectures and code signatures and runs the native DSP/host/workflow tests. After installation, use `auval -v aufx GnLs MgMm` for AU validation. Actual Mac execution is still required; Windows cannot validate AU or produce a genuine macOS binary.
+Windows builds VST3 and standalone. macOS adds AU. Run `installer/macos/build-macos.sh` on a Mac for universal binaries and a native .pkg. It verifies both Mach-O architectures and code signatures and runs the native DSP/host/workflow tests. After installation, use `auval -v aufx GnLs MgMm` for AU validation.
+
+[GitHub Actions](https://github.com/avemcree-byte/REPRINT/actions/workflows/build.yml) builds and tests Windows plus native Apple Silicon and Intel Macs on pushes, pull requests and manual dispatch. [Run 46182562154](https://github.com/avemcree-byte/REPRINT/actions/runs/46182562154) passed all three jobs, including installation and AU validation on both Macs. Download a Mac development artifact from that run for the universal installer, source, guide and logs. See [validation details](docs/VALIDATION-0.2.md).
 
 The four generation cells remain bounded in cost. Above four copies, each cell represents a group and averages the selected machine profiles in that group. History buttons audition a generation count; they do not store prior audio. Transport uses two moving delay heads, not a physical tape loop. Auto level is limited RMS matching rather than loudness normalization.
 
-License: GPL-3.0-only; see LICENSE, NOTICE and licenses/. Do not distribute without corresponding source and retained third-party notices. Installers are development builds and are not publisher-signed or notarized. Windows installation and checkout delivery have been confirmed by the project owner. macOS remains a source-build target pending native verification.
+License: GPL-3.0-only; see LICENSE, NOTICE and licenses/. Do not distribute without corresponding source and retained third-party notices. Installers are development builds and are not publisher-signed or notarized. Windows installation and checkout delivery have been confirmed by the project owner. Mac installation and AU validation passed on GitHub's native runners; personal Mac/DAW listening tests remain pending.
 
 ## Repository layout
 

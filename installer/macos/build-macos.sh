@@ -48,7 +48,7 @@ root=Path(sys.argv[1]);output=Path(sys.argv[2])
 with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
     for f in root.rglob('*'):
         rel=f.relative_to(root)
-        if not f.is_file() or f==output or any(p=='.git' or p=='binaries' or p.startswith('build') or p.startswith('dist') for p in rel.parts[:-1]):continue
+        if not f.is_file() or f==output or any(p in {'.git','binaries','source-distribution'} or p.startswith('build') or p.startswith('dist') for p in rel.parts[:-1]):continue
         z.write(f,Path('REPRINT')/rel)
 PYTHON
 fi

@@ -1,0 +1,74 @@
+name: Build and test REPRINT
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows VST3 and standalone
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel 3
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Preserve test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-logs
+          path: build/Testing/Temporary/
+
+  macos:
+    name: macOS native tests (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore exact JUCE source for offline packaging
+        run: python3 scripts/ci-restore-juce.py
+      - name: Build universal VST3, AU, standalone and installer; run tests
+        run: |
+          set -o pipefail
+          bash installer/macos/build-macos.sh "$PWD/build-macos" "$PWD/dist-macos" 2>&1 | tee macos-build.log
+      - name: Install and validate the Audio Unit on the runner
+        run: |
+          set -o pipefail
+          sudo installer -pkg dist-macos/REPRINT-0.2.0-Setup.pkg -target /
+          auval -v aufx GnLs MgMm 2>&1 | tee macos-auval.log
+      - name: Bundle development outputs with source and notices
+        run: |
+          cp LICENSE NOTICE docs/USER-GUIDE-0.2.md dist-macos/
+          cp docs/REPRINT-0.2-User-Guide.pdf dist-macos/
+          cp macos-build.log macos-auval.log dist-macos/
+          ditto -c -k --sequesterRsrc --keepParent dist-macos REPRINT-0.2.0-${{ matrix.runner }}-development.zip
+      - name: Upload native Mac package and corresponding source
+        uses: actions/upload-artifact@v4
+        with:
+          name: reprint-${{ matrix.runner }}-development
+          path: REPRINT-0.2.0-${{ matrix.runner }}-development.zip
+          if-no-files-found: error
+      - name: Preserve diagnostic logs even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-${{ matrix.runner }}
+          path: |
+            macos-build.log
+            macos-auval.log
+            build-macos/Testing/Temporary/
+            build-macos/CMakeFiles/CMakeConfigureLog.yaml

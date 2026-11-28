@@ -53,6 +53,17 @@ jobs:
         run: |
           set -o pipefail
           sudo installer -pkg dist-macos/REPRINT-0.2.0-Setup.pkg -target /
+          test -d /Library/Audio/Plug-Ins/Components/REPRINT.component
+          test -d /Library/Audio/Plug-Ins/VST3/REPRINT.vst3
+          plutil -p /Library/Audio/Plug-Ins/Components/REPRINT.component/Contents/Info.plist
+          # Refresh the disposable runner's component registry after installation.
+          killall AudioComponentRegistrar 2>/dev/null || true
+          for attempt in 1 2 3 4 5; do
+            auval -a > macos-component-list.log 2>&1
+            if grep -q 'GnLs.*MgMm' macos-component-list.log; then break; fi
+            sleep 3
+          done
+          cat macos-component-list.log
           auval -v aufx GnLs MgMm 2>&1 | tee macos-auval.log
       - name: Bundle development outputs with source and notices
         run: |
@@ -74,5 +85,6 @@ jobs:
           path: |
             macos-build.log
             macos-auval.log
+            macos-component-list.log
             build-macos/Testing/Temporary/
             build-macos/CMakeFiles/CMakeConfigureLog.yaml

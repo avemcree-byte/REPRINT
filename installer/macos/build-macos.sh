@@ -53,7 +53,18 @@ with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
 PYTHON
 fi
 cp "$SOURCE_ARCHIVE" "$STAGE/Library/Application Support/REPRINT/"
-pkgbuild --root "$STAGE" --identifier audio.magneticmemory.reprint.installer --version "$VERSION" --install-location / "$BUILD_DIR/REPRINT-components.pkg"
+# Do not relocate a bundle into a similarly named developer build folder.
+pkgbuild --analyze --root "$STAGE" "$BUILD_DIR/reprint-components.plist"
+python3 - "$BUILD_DIR/reprint-components.plist" <<'PYTHON'
+import plistlib,sys
+from pathlib import Path
+p=Path(sys.argv[1]);items=plistlib.loads(p.read_bytes())
+for item in items:
+    item['BundleIsRelocatable']=False
+    item['BundleHasStrictIdentifier']=True
+p.write_bytes(plistlib.dumps(items))
+PYTHON
+pkgbuild --root "$STAGE" --component-plist "$BUILD_DIR/reprint-components.plist" --identifier audio.magneticmemory.reprint.installer --version "$VERSION" --install-location / "$BUILD_DIR/REPRINT-components.pkg"
 RESOURCES="$BUILD_DIR/reprint-installer-resources"
 mkdir -p "$RESOURCES"
 cp "$PROJECT_ROOT/installer/assets/installer-panel.png" "$RESOURCES/panel.png"
